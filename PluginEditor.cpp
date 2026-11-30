@@ -82,7 +82,7 @@ Knob::Knob (juce::AudioProcessorValueTreeState& apvts, const juce::String& param
     slider.onDragEnd   = [this] { dragging = false; startTimer (900); };
     slider.onValueChange = [this]
     {
-        if (labels.isEmpty()) showReadout();
+        if (labels.size() == 0) showReadout();
         else repaint();
         if (! dragging) startTimer (900);   // rueda del ratón o automatización
     };
@@ -112,7 +112,7 @@ void Knob::timerCallback()
 void Knob::paint (juce::Graphics& g)
 {
     const juce::Point<float> c (getWidth() * 0.5f, kCentreY);
-    const bool stepped = labels.isNotEmpty();
+    const bool stepped = labels.size() > 0;
     const int n = stepped ? labels.size() : 11;
     const int current = stepped ? juce::roundToInt (slider.getValue()) : -1;
 
