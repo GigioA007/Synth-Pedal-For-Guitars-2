@@ -8,7 +8,7 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configure
         run: cmake -B build -A x64
@@ -23,7 +23,7 @@ jobs:
           path: build/SynthGuitar_artefacts/Release/Standalone/SynthGuitar.exe
 
       - name: Upload VST3
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SynthGuitar-VST3-Windows
           path: build/SynthGuitar_artefacts/Release/VST3/
