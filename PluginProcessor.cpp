@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "PluginEditor.h"
 
 namespace
 {
@@ -348,7 +349,7 @@ void SynthGuitarProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::Mi
 
 juce::AudioProcessorEditor* SynthGuitarProcessor::createEditor()
 {
-    return new juce::GenericAudioProcessorEditor (*this);
+    return new SynthGuitarEditor (*this);
 }
 
 void SynthGuitarProcessor::getStateInformation (juce::MemoryBlock& dest)

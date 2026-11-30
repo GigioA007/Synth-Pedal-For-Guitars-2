@@ -33,7 +33,36 @@ juce_add_plugin(SynthGuitar
 target_sources(SynthGuitar PRIVATE
     PluginProcessor.cpp
     PluginProcessor.h
+    PluginEditor.cpp
+    PluginEditor.h
     PolyPitch.h)
+
+# --- Soporte ASIO (solo Windows) -------------------------------------------------
+# JUCE necesita las cabeceras del ASIO SDK de Steinberg (no se pueden incluir aquí).
+# Si en el repositorio existe la carpeta "common" del SDK (o una carpeta "asiosdk"
+# con el SDK completo), se activa ASIO automáticamente en el Standalone.
+if(WIN32)
+    set(ASIO_INCLUDE_DIR "")
+    file(GLOB_RECURSE _asio_candidates
+         "${CMAKE_SOURCE_DIR}/asiosdk/*.h"
+         "${CMAKE_SOURCE_DIR}/common/*.h")
+    foreach(_f IN LISTS _asio_candidates)
+        get_filename_component(_name "${_f}" NAME)
+        get_filename_component(_dir "${_f}" DIRECTORY)
+        if(_name STREQUAL "asio.h" AND EXISTS "${_dir}/iasiodrv.h" AND ASIO_INCLUDE_DIR STREQUAL "")
+            set(ASIO_INCLUDE_DIR "${_dir}")
+        endif()
+    endforeach()
+
+    if(ASIO_INCLUDE_DIR)
+        message(STATUS "ASIO SDK encontrado en: ${ASIO_INCLUDE_DIR} -> ASIO ACTIVADO")
+        target_include_directories(SynthGuitar PUBLIC "${ASIO_INCLUDE_DIR}")
+        target_compile_definitions(SynthGuitar PUBLIC JUCE_ASIO=1)
+    else()
+        message(WARNING "ASIO SDK NO encontrado: se compila SIN ASIO (usa WASAPI). "
+                        "Sube la carpeta 'common' del ASIO SDK al repositorio para activarlo.")
+    endif()
+endif()
 
 target_compile_definitions(SynthGuitar PUBLIC
     JUCE_WEB_BROWSER=0
