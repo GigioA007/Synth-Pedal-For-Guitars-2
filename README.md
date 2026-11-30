@@ -1,39 +1,54 @@
 # SynthGuitar (VST3 + Standalone, Windows) – sintetizador de guitarra tipo SY-1 / GR-300
 
-Detecta el tono de la guitarra y lo convierte en un sintetizador con osciladores,
-filtro resonante y envolvente. Dos modos de voces:
+Detecta el tono de la guitarra y lo convierte en un sintetizador. Para obtener el .exe sin
+instalar nada, sigue `GUIA_GITHUB.md`.
 
-- **Mono (low latency):** detector YIN, una sola nota, ideal para solos tipo Metheny.
-- **Poly (6 voices):** detector multi-tono por FFT, hasta 6 notas a la vez para acordes.
-  Tiene unos 100–150 ms de latencia y puede perder notas que son octavas de otra
-  (p. ej. E3 sobre E2) o equivocarse en acordes densos.
+## Voces
 
-Para obtener el .exe sin instalar nada, sigue `GUIA_GITHUB.md`.
-Para compilar en tu PC: instala Visual Studio 2022 (C++), CMake y Git y ejecuta `build.bat`.
+- **Mono:** detector YIN, una sola nota, baja latencia (solos tipo Metheny).
+- **Poly:** detector multi-tono por FFT, hasta 6 notas (acordes). ~100–150 ms de latencia.
 
-## Parámetros
+## Modos de sonido (9 modos × 9 variaciones = 81 sonidos)
 
-| Parámetro | Función |
+| Mode | Qué es | Qué cambia cada variación (1–9) |
+|---|---|---|
+| LEAD | Osciladores tipo GR-300 | combinaciones de ondas, octavas, quinta, sub, detune |
+| SQR | Pulsos / cuadradas | anchos de pulso y mezclas |
+| SUB | Con octava inferior | tipo y nivel del sub |
+| PAD | Colchones lentos | ataque, detune, brillo |
+| PWM | Modulación de ancho de pulso | velocidad y profundidad del LFO |
+| PNO | Piano / teclas (FM) | Grand, Rhodes, Wurlitzer, campana, clavinet, honky-tonk, suave, marimba, cristal |
+| STR | Cuerdas (ensemble) | ensemble, violines, chelos, swell, sintético, cálido, octavas, orquesta, coro |
+| ORG | Órgano de tiradores | Jazz, Gospel, Pleno, Flauta, Suave, Rock, Brillante, Iglesia, Leslie |
+| SEQ | Secuenciador | pulso 1/8, pulso 1/16, octavas, arpegio de quinta, ascenso, trance gate, con puntillo, descendente, caos |
+
+El secuenciador usa el knob **Tempo** (0–10 = 40–240 BPM) y arranca con cada nota nueva.
+
+## Controles
+
+| Control | Función |
 |---|---|
-| Voices | Mono / Poly |
-| Mode | Lead (GR) · Square · Sub Oct · Pad · PWM |
-| Octave | -1 / 0 / +1 |
-| Cutoff / Resonance | Filtro paso-bajo (compartido entre voces) |
-| Env Amount | Cuánto abre el filtro la dinámica de tu púa |
+| Input | 1 = solo canal 1, 2 = solo canal 2, 1+2 = suma (útil con ASIO de varias entradas) |
+| Voices / Mode / Variation / Octave | Ver arriba |
+| Sensitivity | Umbral de la compuerta: 0 = solo púas fuertes, 10 = casi cualquier señal (rango muy amplio) |
 | Detune | Desafinación entre osciladores |
-| Glide | Portamento entre notas |
-| Sensitivity | Umbral de la compuerta |
+| Cutoff / Resonance / Env Amount | Filtro paso-bajo y cuánto lo abre tu púa |
+| Tone | Paso-bajo final del sintetizador (pequeño, a la derecha de Cutoff) |
+| Glide | Portamento |
 | Attack / Release | Envolvente de volumen |
+| Saturation + switch | Saturación asimétrica estilo analógico/vintage; el switch la activa |
+| Comp (switch) | Compresor de entrada estilo GR-300 (sustain más parejo), antes de todo lo demás |
+| Power (switch) | ON / OFF general (OFF = silencio) |
 | Dry / Synth Level | Mezcla de guitarra y sintetizador |
 
-## Punto de partida estilo Metheny (Mono)
+Los valores aparecen como `0.00`–`10.00` solo mientras mueves un knob. Doble clic = valor por defecto.
 
-Voices: Mono · Mode: Lead (GR) · Octave: 0 · Cutoff: ~1800 Hz · Resonance: 0.25 ·
-Env Amount: 0.5 · Detune: 8 · Glide: 40 ms · Attack: 12 ms · Release: 250 ms ·
-Dry: 0.3 · Synth: 0.8. Añade delay/reverb después del plugin.
+## Compilar
+
+Sin instalar nada: `GUIA_GITHUB.md` (GitHub compila por ti).
+En tu PC: Visual Studio (C++), CMake y Git, y ejecuta `build.bat`.
 
 ## Limitaciones
 
-- Con una guitarra normal la polifonía es una estimación: para seguimiento exacto de
-  6 cuerdas haría falta un pastilla hexafónica (una señal por cuerda).
-- Es una recreación inspirada en el pedal, no una emulación exacta del circuito.
+- Con una guitarra normal la polifonía es una estimación (puede omitir notas que son octavas de otra).
+- Es una recreación inspirada en pedales de este tipo, no una emulación exacta de ningún circuito.

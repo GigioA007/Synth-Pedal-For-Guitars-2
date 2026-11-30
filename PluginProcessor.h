@@ -68,6 +68,7 @@ struct Voice
     int miss = 0;
     float freq = 110.0f, target = 110.0f;
     float p1 = 0.0f, p2 = 0.0f, pS = 0.0f, env = 0.0f;
+    float age = 0.0f;   // segundos desde el inicio de la nota (piano / órgano)
 };
 
 class SynthGuitarProcessor : public juce::AudioProcessor
@@ -127,7 +128,20 @@ private:
     std::array<Pending, NUM_VOICES> pend;
 
     std::array<Voice, NUM_VOICES> voices;
-    float lfo = 0.0f, ic1 = 0.0f, ic2 = 0.0f;
+    float lfo = 0.0f, lfoV = 0.0f, ic1 = 0.0f, ic2 = 0.0f;
+
+    // Compresor de entrada (estilo GR-300), detector de ataques, secuenciador
+    float compEnv = 0.0f, compGain = 1.0f;
+    float envSlow = 0.0f;
+    int onsetCooldown = 0;
+    int seqStep = 0;
+    double seqCount = 0.0;
+    float seqAmp = 0.0f;
+
+    // Tono (paso-bajo de 2 polos), saturación y interruptor general
+    float tone1 = 0.0f, tone2 = 0.0f;
+    float satLp = 0.0f, dcX = 0.0f, dcY = 0.0f;
+    float powerGain = 1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthGuitarProcessor)
 };

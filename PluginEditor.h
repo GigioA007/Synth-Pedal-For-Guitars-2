@@ -1,7 +1,7 @@
 #pragma once
 #include "PluginProcessor.h"
 
-// Aspecto de los knobs: cuerpo negro con borde estriado e indicador blanco.
+// Aspecto de los knobs: cuerpo negro gastado con borde estriado e indicador blanco desgastado.
 class SynthLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
@@ -15,12 +15,12 @@ public:
 class Knob : public juce::Component, private juce::Timer
 {
 public:
-    static constexpr int kWidth = 124, kHeight = 140;
-
     Knob (juce::AudioProcessorValueTreeState& apvts, const juce::String& paramID,
           const juce::String& title, SynthLookAndFeel& laf,
-          juce::StringArray stepLabels = {});
+          juce::StringArray stepLabels = {}, float scale = 1.0f);
     ~Knob() override;
+
+    float getCentreY() const { return 60.0f * scale; }
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -33,10 +33,19 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
     juce::String title;
     juce::StringArray labels;     // no vacío = knob de posiciones fijas
+    float scale = 1.0f;
     bool readoutVisible = false, dragging = false;
+};
 
-    static constexpr float kKnobRadius = 31.0f;
-    static constexpr float kCentreY = 60.0f;
+// Interruptor de palanca ON / OFF con LED y rótulo.
+class ToggleSwitch : public juce::Button
+{
+public:
+    explicit ToggleSwitch (const juce::String& captionText);
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+private:
+    juce::String caption;
 };
 
 class SynthGuitarEditor : public juce::AudioProcessorEditor
@@ -50,9 +59,12 @@ public:
 
 private:
     SynthLookAndFeel laf;
-    juce::Image noise;
+    juce::Image worn;
     std::vector<std::unique_ptr<Knob>> knobs;
-    std::vector<int> rowSizes;
+    std::vector<std::vector<Knob*>> rows;
+
+    ToggleSwitch compSwitch { "COMP" }, satSwitch { "SATURATION" }, powerSwitch { "POWER" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> compAtt, satAtt, powerAtt;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthGuitarEditor)
 };
